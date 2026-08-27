@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>SlideText — PowerPoint to Text</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+
+    --bg:#060711;
+    --card:rgba(18,21,39,.82);
+    --border:rgba(255,255,255,.10);
+
+    --text:#f7f8ff;
+    --muted:#929ab0;
+
+    --primary:#7857ff;
+    --secondary:#16c9ff;
+
+    --success:#3ce7a4;
+
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+
+    min-height:100vh;
+
+    font-family:
+        Inter,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    color:var(--text);
+
+    background:
+
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(120,87,255,.25),
+            transparent 32%
+        ),
+
+        radial-gradient(
+            circle at 90% 85%,
+            rgba(22,201,255,.16),
+            transparent 30%
+        ),
+
+        var(--bg);
+
+    overflow-x:hidden;
+
+}
+
+body::before{
+
+    content:"";
+
+    position:fixed;
+
+    inset:0;
+
+    pointer-events:none;
+
+    background-image:
+
+        linear-gradient(
+            rgba(255,255,255,.025) 1px,
+            transparent 1px
+        ),
+
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.025) 1px,
+            transparent 1px
+        );
+
+    background-size:45px 45px;
+
+    mask-image:
+        linear-gradient(
+            to bottom,
+            black,
+            transparent
+        );
+
+}
+
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container{
+
+    width:min(1100px,92%);
+
+    margin:auto;
+
+    padding:
+        32px 0 30px;
+
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+header{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    margin-bottom:65px;
+
+}
+
+.brand{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:13px;
+
+}
+
+.logo{
+
+    width:54px;
+    height:54px;
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    border-radius:17px;
+
+    font-size:17px;
+
+    font-weight:900;
+
+    direction:ltr;
+
+    background:
+
+        linear-gradient(
+            135deg,
+            var(--primary),
+            var(--secondary)
+        );
+
+    box-shadow:
+
+        0 15px 45px
+        rgba(120,87,255,.35);
+
+}
+
+.brand-name{
+
+    font-size:20px;
+
+    font-weight:900;
+
+    direction:ltr;
+
+}
+
+.brand-subtitle{
+
+    margin-top:3px;
+
+    color:var(--muted);
+
+    font-size:12px;
+
+    direction:ltr;
+
+}
+
+.badge{
+
+    padding:9px 14px;
+
+    border-radius:999px;
+
+    border:
+        1px solid
+        var(--border);
+
+    background:
+        rgba(255,255,255,.04);
+
+    color:#cdd3e4;
+
+    font-size:12px;
+
+    direction:ltr;
+
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero{
+
+    text-align:center;
+
+    max-width:800px;
+
+    margin:auto;
+
+}
+
+.pill{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    padding:8px 14px;
+
+    border-radius:999px;
+
+    color:#8cf1c8;
+
+    background:
+        rgba(60,231,164,.07);
+
+    border:
+        1px solid
+        rgba(60,231,164,.18);
+
+    font-size:12px;
+
+    font-weight:700;
+
+    margin-bottom:20px;
+
+}
+
+.pill-dot{
+
+    width:7px;
+    height:7px;
+
+    border-radius:50%;
+
+    background:var(--success);
+
+    box-shadow:
+        0 0 13px
+        var(--success);
+
+}
+
+h1{
+
+    font-size:
+        clamp(44px,7vw,78px);
+
+    line-height:.97;
+
+    letter-spacing:-4px;
+
+    margin-bottom:22px;
+
+    direction:ltr;
+
+}
+
+.gradient{
+
+    background:
+
+        linear-gradient(
+            100deg,
+            white,
+            #a996ff,
+            #5ddfff
+        );
+
+    -webkit-background-clip:text;
+
+    background-clip:text;
+
+    color:transparent;
+
+}
+
+.hero p{
+
+    color:var(--muted);
+
+    max-width:650px;
+
+    margin:auto;
+
+    font-size:17px;
+
+    line-height:1.8;
+
+}
+
+
+/* =========================
+   CARD
+========================= */
+
+.card{
+
+    margin-top:45px;
+
+    padding:25px;
+
+    border-radius:30px;
+
+    background:var(--card);
+
+    border:
+        1px solid
+        var(--border);
+
+    backdrop-filter:blur(25px);
+
+    box-shadow:
+
+        0 35px 100px
+        rgba(0,0,0,.45);
+
+}
+
+
+/* =========================
+   DROPZONE
+========================= */
+
+.dropzone{
+
+    min-height:310px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    text-align:center;
+
+    cursor:pointer;
+
+    border:
+        2px dashed
+        rgba(255,255,255,.13);
+
+    border-radius:24px;
+
+    transition:.25s ease;
+
+}
+
+.dropzone:hover,
+.dropzone.dragging{
+
+    border-color:
+        rgba(120,87,255,.8);
+
+    background:
+        rgba(120,87,255,.07);
+
+    transform:
+        translateY(-2px);
+
+}
+
+#file{
+
+    display:none;
+
+}
+
+.upload-icon{
+
+    width:78px;
+    height:78px;
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    border-radius:24px;
+
+    font-size:32px;
+
+    direction:ltr;
+
+    background:
+
+        linear-gradient(
+            135deg,
+            rgba(120,87,255,.20),
+            rgba(22,201,255,.10)
+        );
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    margin-bottom:20px;
+
+}
+
+.dropzone h2{
+
+    font-size:24px;
+
+    margin-bottom:8px;
+
+}
+
+.dropzone p{
+
+    color:var(--muted);
+
+    font-size:14px;
+
+}
+
+.file-name{
+
+    display:none;
+
+    margin-top:16px;
+
+    padding:10px 15px;
+
+    border-radius:12px;
+
+    background:
+        rgba(255,255,255,.06);
+
+    font-size:13px;
+
+    color:#dce2f4;
+
+    direction:ltr;
+
+}
+
+
+/* =========================
+   BUTTON
+========================= */
+
+.convert{
+
+    width:100%;
+
+    height:65px;
+
+    margin-top:20px;
+
+    border:none;
+
+    border-radius:18px;
+
+    color:white;
+
+    font-size:16px;
+
+    font-weight:850;
+
+    cursor:pointer;
+
+    direction:ltr;
+
+    background:
+
+        linear-gradient(
+            135deg,
+            #7857ff,
+            #4e91ff
+        );
+
+    box-shadow:
+
+        0 18px 45px
+        rgba(91,81,255,.25);
+
+    transition:.25s;
+
+}
+
+.convert:hover{
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+
+        0 24px 55px
+        rgba(91,81,255,.35);
+
+}
+
+.convert:disabled{
+
+    opacity:.55;
+
+    cursor:not-allowed;
+
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+.status{
+
+    display:none;
+
+    margin-top:18px;
+
+    padding:15px 17px;
+
+    border-radius:14px;
+
+    border:
+        1px solid
+        var(--border);
+
+    font-size:14px;
+
+}
+
+.status.show{
+
+    display:block;
+
+}
+
+.success{
+
+    color:#89f1c8;
+
+    background:
+        rgba(60,231,164,.07);
+
+}
+
+.error{
+
+    color:#ff9aaa;
+
+    background:
+        rgba(255,80,110,.07);
+
+}
+
+
+/* =========================
+   RESULT
+========================= */
+
+.result{
+
+    display:none;
+
+    margin-top:28px;
+
+    padding-top:27px;
+
+    border-top:
+        1px solid
+        var(--border);
+
+}
+
+.result.show{
+
+    display:block;
+
+}
+
+.result-head{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:20px;
+
+    margin-bottom:15px;
+
+}
+
+.result-title h2{
+
+    font-size:23px;
+
+}
+
+.result-title p{
+
+    margin-top:5px;
+
+    color:var(--muted);
+
+    font-size:13px;
+
+}
+
+.actions{
+
+    display:flex;
+
+    gap:8px;
+
+}
+
+.action{
+
+    padding:11px 15px;
+
+    border-radius:12px;
+
+    border:
+        1px solid
+        var(--border);
+
+    background:
+        rgba(255,255,255,.05);
+
+    color:#e0e5f5;
+
+    cursor:pointer;
+
+    font-weight:700;
+
+    direction:ltr;
+
+}
+
+.action:hover{
+
+    background:
+        rgba(255,255,255,.10);
+
+}
+
+
+/* =========================
+   OUTPUT
+========================= */
+
+#output{
+
+    width:100%;
+
+    min-height:500px;
+
+    padding:22px;
+
+    resize:vertical;
+
+    border-radius:18px;
+
+    outline:none;
+
+    border:
+        1px solid
+        var(--border);
+
+    background:#04060d;
+
+    color:#e9edf8;
+
+    font-family:
+
+        "Segoe UI",
+        Tahoma,
+        Arial,
+        sans-serif;
+
+    font-size:15px;
+
+    line-height:2;
+
+    /*
+       bidi-override is intentionally NOT used.
+       The browser should handle Arabic + English
+       using Unicode bidi rules.
+    */
+
+    direction:auto;
+
+    unicode-bidi:plaintext;
+
+    text-align:start;
+
+    white-space:pre-wrap;
+
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+footer{
+
+    text-align:center;
+
+    color:#626b82;
+
+    font-size:12px;
+
+    margin-top:25px;
+
+}
+
+
+/* =========================
+   SPINNER
+========================= */
+
+.spinner{
+
+    display:inline-block;
+
+    width:16px;
+    height:16px;
+
+    border:
+        2px solid
+        rgba(255,255,255,.25);
+
+    border-top-color:white;
+
+    border-radius:50%;
+
+    animation:
+        spin .8s linear infinite;
+
+    vertical-align:middle;
+
+    margin-right:8px;
+
+}
+
+@keyframes spin{
+
+    to{
+        transform:rotate(360deg);
+    }
+
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:700px){
+
+    .container{
+
+        width:94%;
+
+        padding-top:22px;
+
+    }
+
+    header{
+
+        margin-bottom:42px;
+
+    }
+
+    .badge{
+
+        display:none;
+
+    }
+
+    h1{
+
+        letter-spacing:-2.5px;
+
+    }
+
+    .hero p{
+
+        font-size:15px;
+
+    }
+
+    .card{
+
+        padding:15px;
+
+        border-radius:23px;
+
+    }
+
+    .dropzone{
+
+        min-height:270px;
+
+    }
+
+    .result-head{
+
+        flex-direction:column;
+
+        align-items:flex-start;
+
+    }
+
+    .actions{
+
+        width:100%;
+
+    }
+
+    .action{
+
+        flex:1;
+
+    }
+
+    #output{
+
+        min-height:420px;
+
+        font-size:14px;
+
+        line-height:2;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<header>
+
+    <div class="brand">
+
+        <div class="logo">
+            ST
+        </div>
+
+        <div>
+
+            <div class="brand-name">
+                SlideText
+            </div>
+
+            <div class="brand-subtitle">
+                PowerPoint → Full Text
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="badge">
+        ♾️ Unlimited
+    </div>
+
+</header>
+
+
+
+<section class="hero">
+
+
+    <div class="pill">
+
+        <span class="pill-dot"></span>
+
+        Original text • No translation
+
+    </div>
+
+
+    <h1>
+
+        Your slides.
+
+        <br>
+
+        <span class="gradient">
+            Complete text.
+        </span>
+
+    </h1>
+
+
+    <p>
+
+        ارفع ملف PowerPoint واحصل على النص الكامل
+        من جميع السلايدات مع الحفاظ على الفقرات
+        والتعداد وترتيب المحتوى.
+
+    </p>
+
+
+</section>
+
+
+
+<main class="card">
+
+
+<label
+    class="dropzone"
+    id="dropzone"
+>
+
+
+    <input
+        type="file"
+        id="file"
+        accept=".pptx"
+    >
+
+
+    <div class="upload-icon">
+        ↑
+    </div>
+
+
+    <h2 id="uploadTitle">
+        اسحب ملف PowerPoint إلى هنا
+    </h2>
+
+
+    <p id="uploadSubtitle">
+        أو اضغط هنا لاختيار الملف
+    </p>
+
+
+    <div
+        class="file-name"
+        id="fileName"
+    ></div>
+
+
+</label>
+
+
+
+<button
+    class="convert"
+    id="convert"
+    disabled
+>
+
+    Convert to Full Text →
+
+</button>
+
+
+
+<div
+    class="status"
+    id="status"
+></div>
+
+
+
+<section
+    class="result"
+    id="result"
+>
+
+
+    <div class="result-head">
+
+
+        <div class="result-title">
+
+            <h2>
+                Complete Text
+            </h2>
+
+            <p id="resultInfo">
+                النص الكامل للسلايدات
+            </p>
+
+        </div>
+
+
+        <div class="actions">
+
+
+            <button
+                class="action"
+                id="copy"
+            >
+                📋 Copy
+            </button>
+
+
+            <button
+                class="action"
+                id="download"
+            >
+                ↓ Download
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <textarea
+        id="output"
+        readonly
+        placeholder="سيظهر النص الكامل هنا..."
+        dir="auto"
+    ></textarea>
+
+
+</section>
+
+
+</main>
+
+
+
+<footer>
+
+    SlideText • PowerPoint to Complete Text
+
+</footer>
+
+
+</div>
+
+
+
+<script>
+
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const fileInput =
+    document.getElementById("file");
+
+const dropzone =
+    document.getElementById("dropzone");
+
+const fileName =
+    document.getElementById("fileName");
+
+const uploadTitle =
+    document.getElementById("uploadTitle");
+
+const uploadSubtitle =
+    document.getElementById("uploadSubtitle");
+
+const convertButton =
+    document.getElementById("convert");
+
+const status =
+    document.getElementById("status");
+
+const result =
+    document.getElementById("result");
+
+const output =
+    document.getElementById("output");
+
+const resultInfo =
+    document.getElementById("resultInfo");
+
+const copyButton =
+    document.getElementById("copy");
+
+const downloadButton =
+    document.getElementById("download");
+
+
+let selectedFile = null;
+
+
+/* =========================================
+   STATUS
+========================================= */
+
+function showStatus(
+    message,
+    type = ""
+){
+
+    status.textContent =
+        message;
+
+    status.className =
+        "status show " + type;
+
+}
+
+
+/* =========================================
+   SELECT FILE
+========================================= */
+
+fileInput.addEventListener(
+    "change",
+    function(){
+
+        if(
+            this.files &&
+            this.files.length
+        ){
+
+            selectFile(
+                this.files[0]
+            );
+
+        }
+
+    }
+);
+
+
+function selectFile(file){
+
+    if(
+        !file.name
+            .toLowerCase()
+            .endsWith(".pptx")
+    ){
+
+        showStatus(
+            "❌ الرجاء اختيار ملف PowerPoint بصيغة .pptx",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    selectedFile = file;
+
+
+    fileName.textContent =
+        "📄 " + file.name;
+
+
+    fileName.style.display =
+        "inline-block";
+
+
+    uploadTitle.textContent =
+        "PowerPoint جاهز";
+
+
+    uploadSubtitle.textContent =
+        "اضغط Convert لاستخراج النص الكامل";
+
+
+    convertButton.disabled =
+        false;
+
+
+    status.className =
+        "status";
+
+}
+
+
+/* =========================================
+   DRAG & DROP
+========================================= */
+
+[
+    "dragenter",
+    "dragover"
+].forEach(
+    eventName => {
+
+        dropzone.addEventListener(
+            eventName,
+            event => {
+
+                event.preventDefault();
+
+                dropzone.classList.add(
+                    "dragging"
+                );
+
+            }
+        );
+
+    }
+);
+
+
+[
+    "dragleave",
+    "drop"
+].forEach(
+    eventName => {
+
+        dropzone.addEventListener(
+            eventName,
+            event => {
+
+                event.preventDefault();
+
+                dropzone.classList.remove(
+                    "dragging"
+                );
+
+            }
+        );
+
+    }
+);
+
+
+dropzone.addEventListener(
+    "drop",
+    event => {
+
+        const files =
+            event.dataTransfer.files;
+
+        if(!files.length){
+            return;
+        }
+
+        selectFile(
+            files[0]
+        );
+
+    }
+);
+
+
+/* =========================================
+   DETECT LANGUAGE
+========================================= */
+
+function containsArabic(text){
+
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(
+        text
+    );
+
+}
+
+
+function containsEnglish(text){
+
+    return /[A-Za-z]/.test(
+        text
+    );
+
+}
+
+
+/* =========================================
+   FIX MIXED RTL / LTR TEXT
+========================================= */
+
+function fixMixedDirection(text){
+
+    if(!text){
+        return "";
+    }
+
+
+    /*
+     * Normalize invisible characters
+     */
+
+    text =
+        text.replace(
+            /\u200B/g,
+            ""
+        );
+
+
+    /*
+     * Protect English words
+     * when inside Arabic sentences.
+     *
+     * LRM = Left-to-Right Mark
+     */
+
+    text =
+        text.replace(
+            /([A-Za-z][A-Za-z0-9._/@:#%+\-]*)/g,
+            "\u200E$1\u200E"
+        );
+
+
+    /*
+     * Protect numbers
+     *
+     * This prevents numbers from jumping
+     * around Arabic text.
+     */
+
+    text =
+        text.replace(
+            /(\d+(?:[.,:/-]\d+)*)/g,
+            "\u200E$1\u200E"
+        );
+
+
+    return text;
+
+}
+
+
+/* =========================================
+   CLEAN POWERPOINT TEXT
+========================================= */
+
+function cleanText(text){
+
+    if(!text){
+        return "";
+    }
+
+
+    text =
+        text
+            .replace(/\r/g, "")
+            .replace(/\t/g, " ")
+            .replace(/[ ]{2,}/g, " ")
+            .trim();
+
+
+    return text;
+
+}
+
+
+/* =========================================
+   CHECK BULLET
+========================================= */
+
+function getBulletType(paragraph){
+
+    const pPr =
+        paragraph.getElementsByTagName(
+            "a:pPr"
+        )[0];
+
+
+    if(!pPr){
+
+        return null;
+
+    }
+
+
+    /*
+     * Bullet character
+     */
+
+    const bulletChar =
+        pPr.getElementsByTagName(
+            "a:buChar"
+        )[0];
+
+
+    if(bulletChar){
+
+        const char =
+            bulletChar.getAttribute("char");
+
+
+        if(char){
+
+            return {
+                type:"bullet",
+                value:char
+            };
+
+        }
+
+
+        return {
+            type:"bullet",
+            value:"•"
+        };
+
+    }
+
+
+    /*
+     * Automatic numbering
+     */
+
+    const autoNumber =
+        pPr.getElementsByTagName(
+            "a:buAutoNum"
+        )[0];
+
+
+    if(autoNumber){
+
+        const scheme =
+            autoNumber.getAttribute(
+                "type"
+            ) || "arabicPeriod";
+
+
+        return {
+            type:"number",
+            scheme:scheme
+        };
+
+    }
+
+
+    /*
+     * Picture bullet
+     */
+
+    const bulletBlip =
+        pPr.getElementsByTagName(
+            "a:buBlip"
+        )[0];
+
+
+    if(bulletBlip){
+
+        return {
+            type:"bullet",
+            value:"•"
+        };
+
+    }
+
+
+    return null;
+
+}
+
+
+/* =========================================
+   NUMBERING
+========================================= */
+
+function createNumber(
+    number,
+    scheme
+){
+
+    /*
+     * Arabic numbers
+     */
+
+    if(
+        scheme.includes("arabic") ||
+        scheme.includes("Arabic")
+    ){
+
+        return number + ".";
+
+    }
+
+
+    /*
+     * Roman numbers
+     */
+
+    if(
+        scheme.includes("roman")
+    ){
+
+        let n = number;
+
+        const values = [
+            [1000,"M"],
+            [900,"CM"],
+            [500,"D"],
+            [400,"CD"],
+            [100,"C"],
+            [90,"XC"],
+            [50,"L"],
+            [40,"XL"],
+            [10,"X"],
+            [9,"IX"],
+            [5,"V"],
+            [4,"IV"],
+            [1,"I"]
+        ];
+
+
+        let result = "";
+
+
+        for(
+            const [value,symbol]
+            of values
+        ){
+
+            while(n >= value){
+
+                result += symbol;
+
+                n -= value;
+
+            }
+
+        }
+
+
+        return result + ".";
+
+    }
+
+
+    /*
+     * Default
+     */
+
+    return number + ".";
+
+}
+
+
+/* =========================================
+   EXTRACT POWERPOINT
+========================================= */
+
+async function extractPowerPoint(file){
+
+    const buffer =
+        await file.arrayBuffer();
+
+
+    const zip =
+        await JSZip.loadAsync(
+            buffer
+        );
+
+
+    const slideFiles = [];
+
+
+    zip.forEach(
+        (path, entry) => {
+
+            if(
+                /^ppt\/slides\/slide\d+\.xml$/
+                    .test(path)
+            ){
+
+                slideFiles.push(path);
+
+            }
+
+        }
+    );
+
+
+    /*
+     * Sort slides correctly
+     */
+
+    slideFiles.sort(
+        (a,b) => {
+
+            const aNumber =
+                parseInt(
+                    a.match(
+                        /slide(\d+)/
+                    )[1]
+                );
+
+
+            const bNumber =
+                parseInt(
+                    b.match(
+                        /slide(\d+)/
+                    )[1]
+                );
+
+
+            return aNumber - bNumber;
+
+        }
+    );
+
+
+    const parser =
+        new DOMParser();
+
+
+    const slides = [];
+
+
+    /*
+     * Process every slide
+     */
+
+    for(
+        let i = 0;
+        i < slideFiles.length;
+        i++
+    ){
+
+        const xml =
+            await zip
+                .file(
+                    slideFiles[i]
+                )
+                .async("text");
+
+
+        const document =
+            parser.parseFromString(
+                xml,
+                "application/xml"
+            );
+
+
+        /*
+         * Get every paragraph.
+         *
+         * This is the important part for
+         * preserving bullet points.
+         */
+
+        const paragraphs =
+            Array.from(
+                document.getElementsByTagName(
+                    "a:p"
+                )
+            );
+
+
+        const lines = [];
+
+
+        let automaticNumber =
+            1;
+
+
+        paragraphs.forEach(
+            paragraph => {
+
+                /*
+                 * Extract text pieces
+                 * from this paragraph.
+                 */
+
+                const textNodes =
+                    Array.from(
+                        paragraph.getElementsByTagName(
+                            "a:t"
+                        )
+                    );
+
+
+                let text =
+                    textNodes
+                        .map(
+                            node =>
+                                node.textContent || ""
+                        )
+                        .join("")
+                        .trim();
+
+
+                if(!text){
+
+                    /*
+                     * Reset numbering if
+                     * there is an empty paragraph.
+                     */
+
+                    automaticNumber = 1;
+
+                    return;
+
+                }
+
+
+                text =
+                    cleanText(
+                        text
+                    );
+
+
+                /*
+                 * Detect bullet
+                 */
+
+                const bullet =
+                    getBulletType(
+                        paragraph
+                    );
+
+
+                /*
+                 * Add bullet
+                 */
+
+                if(
+                    bullet &&
+                    bullet.type === "bullet"
+                ){
+
+                    text =
+                        (
+                            bullet.value ||
+                            "•"
+                        ) +
+                        " " +
+                        text;
+
+                }
+
+
+                /*
+                 * Add automatic numbering
+                 */
+
+                else if(
+                    bullet &&
+                    bullet.type === "number"
+                ){
+
+                    text =
+                        createNumber(
+                            automaticNumber,
+                            bullet.scheme
+                        ) +
+                        " " +
+                        text;
+
+
+                    automaticNumber++;
+
+                }
+
+
+                else{
+
+                    /*
+                     * Non-bullet paragraph
+                     *
+                     * Reset numbering.
+                     */
+
+                    automaticNumber = 1;
+
+                }
+
+
+                /*
+                 * Fix Arabic + English
+                 */
+
+                text =
+                    fixMixedDirection(
+                        text
+                    );
+
+
+                lines.push(
+                    text
+                );
+
+            }
+        );
+
+
+        slides.push({
+
+            number:i + 1,
+
+            text:lines.join("\n")
+
+        });
+
+    }
+
+
+    return slides;
+
+}
+
+
+/* =========================================
+   CONVERT
+========================================= */
+
+convertButton.addEventListener(
+    "click",
+    async function(){
+
+        if(!selectedFile){
+
+            showStatus(
+                "❌ اختر ملف PowerPoint أولًا.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        result.classList.remove(
+            "show"
+        );
+
+
+        output.value = "";
+
+
+        convertButton.disabled =
+            true;
+
+
+        convertButton.innerHTML =
+            '<span class="spinner"></span> Extracting...';
+
+
+        showStatus(
+            "جاري قراءة السلايدات واستخراج النص...",
+            ""
+        );
+
+
+        try{
+
+            const slides =
+                await extractPowerPoint(
+                    selectedFile
+                );
+
+
+            if(!slides.length){
+
+                throw new Error(
+                    "لم يتم العثور على أي سلايدات."
+                );
+
+            }
+
+
+            let completeText = "";
+
+
+            slides.forEach(
+                slide => {
+
+                    /*
+                     * Slide separator
+                     */
+
+                    completeText +=
+                        `===== SLIDE ${slide.number} =====\n\n`;
+
+
+                    if(
+                        slide.text &&
+                        slide.text.trim()
+                    ){
+
+                        completeText +=
+                            slide.text;
+
+                    }
+                    else{
+
+                        completeText +=
+                            "(No text found on this slide)";
+
+                    }
+
+
+                    completeText +=
+                        "\n\n";
+
+                }
+            );
+
+
+            /*
+             * Final cleanup
+             */
+
+            completeText =
+                completeText.trim();
+
+
+            output.value =
+                completeText;
+
+
+            resultInfo.textContent =
+                `${slides.length} slides • Complete text extracted`;
+
+
+            result.classList.add(
+                "show"
+            );
+
+
+            showStatus(
+                "✓ تم استخراج النص الكامل بنجاح.",
+                "success"
+            );
+
+
+            setTimeout(
+                () => {
+
+                    result.scrollIntoView({
+                        behavior:"smooth",
+                        block:"start"
+                    });
+
+                },
+                100
+            );
+
+
+        }
+        catch(error){
+
+            console.error(
+                error
+            );
+
+
+            showStatus(
+                "❌ حدث خطأ أثناء قراءة الملف: " +
+                error.message,
+                "error"
+            );
+
+        }
+        finally{
+
+            convertButton.disabled =
+                false;
+
+
+            convertButton.innerHTML =
+                "Convert to Full Text →";
+
+        }
+
+    }
+);
+
+
+/* =========================================
+   COPY
+========================================= */
+
+copyButton.addEventListener(
+    "click",
+    async function(){
+
+        if(!output.value){
+
+            return;
+
+        }
+
+
+        try{
+
+            await navigator.clipboard.writeText(
+                output.value
+            );
+
+
+            showStatus(
+                "✓ تم نسخ النص الكامل.",
+                "success"
+            );
+
+
+        }
+        catch(error){
+
+            output.select();
+
+            document.execCommand(
+                "copy"
+            );
+
+
+            showStatus(
+                "✓ تم نسخ النص.",
+                "success"
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================================
+   DOWNLOAD
+========================================= */
+
+downloadButton.addEventListener(
+    "click",
+    function(){
+
+        if(!output.value){
+
+            return;
+
+        }
+
+
+        const blob =
+            new Blob(
+                [
+                    output.value
+                ],
+                {
+                    type:
+                        "text/plain;charset=utf-8"
+                }
+            );
+
+
+        const url =
+            URL.createObjectURL(
+                blob
+            );
+
+
+        const link =
+            document.createElement(
+                "a"
+            );
+
+
+        link.href =
+            url;
+
+
+        link.download =
+            "SlideText-result.txt";
+
+
+        document.body.appendChild(
+            link
+        );
+
+
+        link.click();
+
+
+        link.remove();
+
+
+        URL.revokeObjectURL(
+            url
+        );
+
+    }
+);
+
+</script>
+
+</body>
+
+</html>
